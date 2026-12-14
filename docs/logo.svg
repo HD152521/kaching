@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="월급 티커 로고">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#11241d"/><stop offset="1" stop-color="#050908"/></linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="256" height="256" rx="60" fill="url(#bg)"/>
+  <rect x="6" y="6" width="244" height="244" rx="54" fill="none" stroke="#34e3b0" stroke-opacity=".4" stroke-width="4"/>
+  <!-- 오르는 티커 선 -->
+  <polyline points="40,186 84,150 116,166 156,112 196,84" fill="none" stroke="#34e3b0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+  <path d="M176 76h28v28" fill="none" stroke="#34e3b0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+  <!-- 동전 -->
+  <circle cx="84" cy="80" r="34" fill="#f6c453"/>
+  <circle cx="84" cy="80" r="25" fill="none" stroke="#c9961f" stroke-width="5"/>
+  <path d="M70 66l7 28 7-20 7 20 7-28M66 78h36" fill="none" stroke="#7a5a0e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
