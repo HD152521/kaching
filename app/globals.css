@@ -138,6 +138,8 @@ body {
 }
 
 .digits-glow {
+  /* 자체 레이어로 그려 큰 blur 그림자가 타일 경계에서 얼룩지는 것을 막음 */
+  transform: translateZ(0);
   text-shadow:
     0 0 18px var(--glow),
     0 0 48px var(--glow-weak);

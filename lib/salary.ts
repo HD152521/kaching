@@ -316,6 +316,32 @@ export function computeStatus(
 }
 
 /**
+ * `from` 날짜부터 오늘까지 시작한 근무일들의 `now`까지 수입 (정규 + 야근).
+ * `from`이 오늘보다 뒤면 0.
+ */
+export function earnedSince(
+  settings: Settings,
+  from: DayRef,
+  now: number,
+  overtime: OvertimeSession | null = null,
+): number {
+  const schedule = scheduleFromSettings(settings);
+  const today = dayOf(now);
+  let earned = 0;
+  for (let day = from; compareDay(day, today) <= 0; day = addDays(day, 1)) {
+    if (!isWorkday(schedule, day)) continue;
+    const shift = shiftFor(schedule, day);
+    const rates = ratesFor(settings, schedule, day);
+    earned += workedMs(shift, now) * rates.perMs;
+    if (overtime && overtime.dateKey === shift.key) {
+      const next = findNextShift(schedule, shift.end);
+      earned += overtimeMsFor(shift, overtime, now, next) * rates.perMs * settings.overtimeMultiplier;
+    }
+  }
+  return earned;
+}
+
+/**
  * 이번 달(현재 날짜 기준) 누적 수입.
  * 이번 달에 시작한 근무일들의 `now`까지 근무분 + 현재 근무일의 야근분.
  */
@@ -326,20 +352,20 @@ export function monthToDate(
 ): { earned: number; expected: number } {
   const schedule = scheduleFromSettings(settings);
   const today = dayOf(now);
-  let earned = 0;
-  const expected = ratesFor(settings, schedule, { y: today.y, m: today.m, d: 1 }).monthlyPay;
-  for (let d = 1; d <= today.d; d++) {
-    const day: DayRef = { y: today.y, m: today.m, d };
-    if (!isWorkday(schedule, day)) continue;
-    const shift = shiftFor(schedule, day);
-    const rates = ratesFor(settings, schedule, day);
-    earned += workedMs(shift, now) * rates.perMs;
-    if (overtime && overtime.dateKey === shift.key) {
-      const next = findNextShift(schedule, shift.end);
-      earned += overtimeMsFor(shift, overtime, now, next) * rates.perMs * settings.overtimeMultiplier;
-    }
-  }
-  return { earned, expected };
+  const first: DayRef = { y: today.y, m: today.m, d: 1 };
+  const expected = ratesFor(settings, schedule, first).monthlyPay;
+  return { earned: earnedSince(settings, first, now, overtime), expected };
+}
+
+/** 이번 주(월요일 시작) 누적 수입 */
+export function weekToDate(
+  settings: Settings,
+  now: number,
+  overtime: OvertimeSession | null = null,
+): number {
+  const today = dayOf(now);
+  const monday = addDays(today, -((weekdayOf(today) + 6) % 7));
+  return earnedSince(settings, monday, now, overtime);
 }
 
 /** 특정 달의 실제 월급 지급일 (주말 앞당김 반영) */

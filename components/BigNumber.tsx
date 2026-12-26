@@ -84,7 +84,7 @@ export function BigNumber({
     <div
       className={cx(
         "tabular flex items-baseline justify-center font-extrabold tracking-tight text-accent digits-glow transition-[filter] select-all",
-        live && !reducedMotion && "live-glow",
+        live && !reducedMotion && !hidden && "live-glow", // 애니메이션 filter 가 blur 를 덮지 않게
         hidden && "privacy-blur",
         className,
       )}
